@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { main, parseArgs, UsageError } from "../src/cli.ts";
-import { CSV_HEADER, csvEscape, median, summarize, toCsvRow } from "../src/report.ts";
+import { CSV_HEADER, csvEscape, median, summarize, summaryLine, toCsvRow } from "../src/report.ts";
 import { formatTarget, parseTarget, resolvePort, TargetError } from "../src/target.ts";
 
 test("parses host and numeric port", () => {
@@ -47,6 +47,13 @@ test("summary counts only successful rtts", () => {
     { target: { host: "a", port: 1 }, ok: true, rttMs: 4, error: null },
   ]);
   assert.deepEqual(summary, { attempts: 3, reachable: 2, minRttMs: 2, medianRttMs: 3 });
+});
+
+test("summary line formats rtt fields", () => {
+  const line = summaryLine({ attempts: 2, reachable: 1, minRttMs: 1.5, medianRttMs: 1.5 });
+  assert.equal(line, "attempts=2 reachable=1 min_ms=1.50 median_ms=1.50");
+  const empty = summaryLine({ attempts: 1, reachable: 0, minRttMs: null, medianRttMs: null });
+  assert.equal(empty, "attempts=1 reachable=0 min_ms=- median_ms=-");
 });
 
 test("cli defaults and overrides", () => {
